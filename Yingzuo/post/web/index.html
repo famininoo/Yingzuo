@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>映作 · 后期台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="identity"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#25473f"/><circle cx="11" cy="10" r="4" fill="#fff2d6"/><path d="M4 24L14 15 19 19 25 12 29 24Z" fill="#e6a267"/></svg><b>映作</b><span>后期台</span></div>
+  <div class="pick"><select id="projects" aria-label="切换工程"></select><button data-act="new">新建</button></div>
+  <div class="controls"><span id="status">打开中</span><button data-act="undo" title="撤销上次修改">撤销</button><button data-act="save">保存</button><button class="primary" data-act="film">导出 1080p</button></div>
+</header>
+<main>
+  <div id="message" role="status" hidden></div>
+  <div id="missing"></div>
+  <div id="editor" hidden>
+    <div class="layout">
+      <section class="left">
+        <div class="player">
+          <div class="label"><span id="now">原片</span><span id="stamp">00:00:00:00</span></div>
+          <video id="screen" controls playsinline preload="metadata"></video>
+          <div class="label steps"><button data-act="prev" title="上一帧">− 1 帧</button><button data-act="next" title="下一帧">+ 1 帧</button><span id="frame"></span><button data-act="preview" class="preview">合成预览</button></div>
+        </div>
+        <audio id="sound" controls hidden></audio>
+        <section class="timeline panel">
+          <div class="row"><h2>时间线</h2><span id="length"></span><button data-act="video">＋ 原片</button><button data-act="black">＋ 黑场</button></div>
+          <div id="rail"></div>
+          <div id="lanes"></div>
+          <div class="row foot"><span>24 帧 / 秒 · 出点不含该帧</span><span id="summary"></span></div>
+        </section>
+        <section class="panel out">
+          <div class="row"><h2>交付</h2><button data-act="clean">导出干净画面</button><button data-act="project">打包工程</button></div>
+          <p>干净版保持剪辑和混音，关闭字幕、取景与曝光。工程包含用到的原片、分轨和镜头卡，分享前请核对内容授权。</p>
+          <div id="files"></div>
+        </section>
+      </section>
+      <aside class="panel">
+        <nav><button data-act="tab" data-tab="cuts">剪辑</button><button data-act="tab" data-tab="sound">声音</button><button data-act="tab" data-tab="captions">字幕</button></nav>
+        <div id="inspector"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+<dialog id="new"><form method="dialog"><h2>新建后期工程</h2><label>片名<input id="title" maxlength="90" required placeholder="未命名短片"></label><p>默认带一秒黑场。导入 24 帧原片后可移除黑场。</p><div class="row"><button value="cancel" formnovalidate>取消</button><button class="primary" value="ok">创建</button></div></form></dialog>
+<input type="file" id="upload" hidden>
+<script src="/app.js" type="module"></script>
+</body></html>

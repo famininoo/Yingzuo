@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映作 · 片场入口</title>
+<style>
+*{box-sizing:border-box}body{color:#eeedf4;background:#0c1019;font:16px/1.75 "Segoe UI","Microsoft Yahei",sans-serif;margin:0}body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 60% 80% at 96% 1%,#23344d,transparent);z-index:-1}main{width:min(90%,1090px);margin:auto}nav,.row,.eyebrow,.buttons{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:27px 0;border-bottom:1px solid #ffffff24}nav strong{font-weight:650;letter-spacing:.13em;font-size:23px}small,summary,.eyebrow{color:#afbcd3;font-size:14px}nav strong:before{content:"";display:inline-block;width:18px;height:22px;border:3px solid #ffad78;border-width:0 4px;transform:skew(-21deg);margin-right:15px;vertical-align:-2px}h1,h2,p{margin:0}header{padding:58px 0 44px}h1{font-size:clamp(34px,4.3vw,63px);letter-spacing:-.04em;line-height:1.3;font-weight:600}h1 i{font-style:normal;color:#ffa069}header p{max-width:680px;color:#b9c5db;font-size:17px;margin-top:18px}h2{font-size:25px;line-height:1.5}
+article{min-width:0;border:1px solid #ffffff20;background:#141c2b;border-radius:19px;padding:30px;display:flex;flex-direction:column;gap:15px}.first{background:linear-gradient(132deg,#2d3f69,#192643)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}article p{color:#c9d1e1}.buttons{margin-top:auto;padding-top:10px}
+button,a{color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none;padding:10px 18px;border-radius:30px;border:1px solid #ffffff4f;background:none;cursor:pointer}button:hover,a:hover{background:#ffffff13}button.hot,a.hot{background:#ffa272;border-color:transparent;color:#16141c}button.hot:hover,a.hot:hover{background:#ffc79d}button:disabled{opacity:.5;cursor:default}.eyebrow{color:#ffbc94;letter-spacing:.04em}#report{padding:23px 26px;background:#141d2e;border-radius:16px;margin:21px 0 35px}.checks{color:#cdd5e4;font-size:15px}li{margin-top:9px;overflow-wrap:anywhere}summary{font-weight:600;color:#eef4ff;font-size:16px;cursor:pointer;padding:5px}code{font-size:14px;color:#c4d6ff;overflow-wrap:anywhere}#alert{color:#ffb08b;margin-top:19px;overflow-wrap:anywhere}#alert:empty,[hidden]{display:none}.ok{color:#9be5cb}.bad{color:#ffc39f}details+details{margin-top:14px;padding-top:11px;border-top:1px solid #fff2}
+footer{margin:0 0 40px;color:#adbbd4;font-size:14px}#now{color:#bde9d4}
+@media(max-width:720px){.grid{grid-template-columns:1fr}article{padding:22px}header{padding:35px 0 26px}nav{padding:20px 0}nav strong{font-size:21px}.row{gap:8px}.buttons{gap:9px}button,a{padding:10px 15px}#report{padding:18px}}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffb887;outline-offset:4px}
+#configure{border-color:#ffffff37;color:#e1ebff;background:#ffffff09}
+#configure:hover{background:#ffffff15}
+#config,#active{margin-top:22px;border-radius:16px;background:#141d2e;padding:22px 26px;border:1px solid #ffffff19}
+#config>summary{padding:0;font-size:18px}
+#config small{display:block}
+.intro{margin:6px 0 18px}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) 132px 186px;gap:16px}
+label{font-size:14px;color:#bfcee7;display:block;min-width:0}
+input,select{font:inherit;font-size:15px;color:#f5f3f2;display:block;margin-top:8px;background:#0c1423;border:1px solid #50627d;border-radius:9px;padding:12px;width:100%;height:48px;min-width:0;color-scheme:dark}
+input:disabled,select:disabled{opacity:.66}
+label span{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.text-link{color:#ffbc94;font-size:13px;line-height:1.2;border:0;border-radius:4px;padding:2px 0}
+.note{font-size:14px;color:#afc0de;margin-top:10px;overflow-wrap:anywhere}
+#save-status{margin-right:auto;max-width:680px;line-height:1.65;font-size:14px}
+#suggestions{display:grid;gap:6px;margin:10px 0 5px}
+#suggestions button{font-weight:400;font-size:14px;background:#202d43;border-radius:8px;text-align:left;padding:9px 12px;overflow-wrap:anywhere}
+#active{background:#142a2b;border-color:#9be5cb38}
+#active strong{font-size:18px}#active p{color:#bfd9d1;font-size:14px}
+#active .buttons{padding:0}#active small{display:block}
+#stop,#confirm-stop{color:#ffcaaf}
+#confirm{border-top:1px solid #ffffff25;margin-top:18px;padding-top:16px}
+#paths{overflow-wrap:anywhere;padding-top:10px}
+#now{font-size:14px}#now:not(:empty){margin-top:14px}
+#report{overflow-wrap:anywhere}
+#config .buttons{margin-top:10px;padding-top:0}
+#config[open]{scroll-margin-top:20px}
+#report summary{padding:0}
+#report p{margin-top:9px}
+#details{margin:12px 0 6px;padding-left:20px}
+#details:empty{display:none}
+#save-status:empty{display:none}
+@media(max-width:870px){.inputs{grid-template-columns:minmax(100px,1fr) minmax(100px,1fr)}.folder{grid-column:1/-1}}
+@media(max-width:720px){#config,#active{padding:19px}.inputs{gap:14px 12px}#config .buttons{margin-top:16px}input,select{font-size:14px;padding:9px}nav{gap:10px}nav small{order:3;width:100%;font-size:13px}#active .buttons{padding-top:7px}header p{font-size:16px}#save-status{width:100%}}
+@media(max-width:360px){.inputs{grid-template-columns:minmax(0,1fr)}label span{flex-wrap:wrap}.grid{grid-template-columns:minmax(0,1fr)}article{padding:17px}}
+</style>
+<main>
+<nav><strong>映作</strong><small>本机片场　/　Windows 预览版</small><button id="check">重新检查</button></nav>
+<header><h1>拍一场戏，<br>从一个镜头开始<i>。</i></h1><p>第一次打开，可以先剪一遍《晨铃》。准备好本机的模型和引擎后，再试拍自己的镜头。两个模式都把工程保存在本机。</p></header>
+<div class="grid">
+<article class="first"><div class="eyebrow">后期体验　/　无需模型</div><h2>先试剪 6.83 秒的《晨铃》</h2><p>用代码绘制的小片练习时间线。改一句字幕，单听一条音轨，再导出一份 1080p 视频。也可以导入已有视频和音频。</p><small id="basic">正在检查 Python、FFmpeg 和端口…</small><div class="buttons"><button class="hot" id="offline" disabled>进入离线体验</button><a id="cut" hidden>打开《晨铃》</a></div></article>
+<article><div class="eyebrow">MiniMax H3　/　本地生成</div><h2>把分镜卡变成有声视频</h2><p>填写镜头、人物、动作与对白，绑定参考图或声音。提交前能校对，生成后选择采用版本，再进入后期。</p><small id="engine">正在查找本地引擎…</small><div class="buttons"><button id="online" disabled>连接引擎并进入</button><button id="configure" aria-controls="config">引擎设置</button><a id="shoot" class="hot" hidden>打开工作台</a></div></article></div>
+<div role="alert" id="alert"></div><div role="status" id="now"></div>
+<section id="active" hidden>
+  <div class="row"><div><strong id="active-name"></strong><p>在这里停止工作区后，可以更换模式或调整设置。</p></div>
+  <div class="buttons"><button id="stop" aria-controls="confirm">安全停止工作区</button></div></div>
+  <div id="confirm" hidden><p>请先保存所有窗口的修改。停止前会检查上传、导出和生成任务。外部引擎继续运行。</p>
+  <div class="buttons"><button id="cancel-stop">继续编辑</button><button id="confirm-stop">已保存，检查并停止</button></div></div>
+</section>
+<details id="config">
+  <summary>本机引擎设置</summary>
+  <small class="intro">只剪辑时可以跳过。设置保存在映作目录，检查不会安装软件、启动引擎或提交拍摄。</small>
+  <form id="settings">
+    <div class="inputs">
+      <label class="folder" for="root"><span>ComfyUI 目录 <button type="button" class="text-link" id="find">查找常用位置</button></span>
+        <input id="root" name="comfy_root" required maxlength="1024" autocomplete="off" spellcheck="false" placeholder="粘贴包含 main.py 的文件夹路径" aria-describedby="root-tip"></label>
+      <label for="port">引擎端口<input id="port" name="engine" type="number" required min="1024" max="65535" step="1" inputmode="numeric" value="8188"></label>
+      <label for="profile">预检档位<select id="profile" name="profile"><option value="draft">独立小样</option><option value="film">1080p 正式片段</option><option value="uhd">4K 正式片段</option></select></label>
+    </div>
+    <div id="suggestions"></div>
+    <small id="root-tip" class="note">在资源管理器中打开 ComfyUI 文件夹，按 Ctrl+L、Ctrl+C 复制路径，再粘贴到这里。也可以粘贴包含 ComfyUI 子文件夹的便携包目录。</small>
+    <small id="profile-tip" class="note"></small>
+    <div class="buttons"><span id="save-status" role="status"></span><button type="submit" id="save" class="hot">保存并检查</button><button id="reset" type="button">撤销修改</button></div>
+  </form>
+</details>
+<section id="report">
+  <details id="info"><summary>本机检查结果</summary><p class="checks" id="paths"></p><ul class="checks" id="details"></ul></details>
+  <details><summary>怎样准备拍摄环境？</summary><p>只做后期时，照《开始使用》安装 Python、FFmpeg 和 ffprobe 即可。拍摄需要另备 ComfyUI、节点与权重，安装步骤在 <code>deps/README.md</code>。</p><p>启动自己的引擎，再在本页选择目录、端口和预检档位。1080p 设置适合先拍三到五秒。即使检查通过，也要在工作台点击生成才会拍摄。</p><p>模型文件与来源见 <code>deps/model-lock.json</code>，节点清单见 <code>deps/nodes-lock.json</code>。普通检查核对模型大小和已加载节点，命令行支持完整哈希核对。</p></details>
+</section>
+<footer>仅连接 127.0.0.1。保存作品后，在启动页安全停止工作区，或在启动窗口按 Ctrl+C 退出。请保留启动窗口直至任务完成。</footer>
+</main><script>
+const el=id=>document.getElementById(id);
+const hints={draft:'独立小样为 640 × 384，需要五件模型。适合先看构图和听对白。',film:'1080p 会核对六件模型和正式采样节点。建议先试这一档。',uhd:'4K 另需 2 倍视频解码器，请先检查对应权重的使用条件。'};
+let last=null,dirty=false,busy=false;
+const fields=['root','port','profile'];
+const message=(id,text,ok)=>{const item=el(id);item.textContent=text;item.className=ok?'ok':'bad'};
+function tip(){el('profile-tip').textContent=hints[el('profile').value]+' 此处只选检查范围，具体尺寸在工作台里设置。'}
+function writeFields(settings){
+  last=settings;dirty=false;
+  el('root').value=settings.comfy_root;el('port').value=settings.engine;el('profile').value=settings.profile;
+  el('suggestions').replaceChildren();tip();
+  message('save-status',settings.locked?'设置已锁定。请先保存并安全停止工作区。':settings.notice||'',false);
+}
+function buttons(){
+  for(const id of [...fields,'save','reset','find'])el(id).disabled=busy||!!last?.locked;
+  for(const id of ['check','configure','stop','confirm-stop','cancel-stop'])el(id).disabled=busy;
+  el('online').disabled=busy||dirty||!last?.online;el('offline').disabled=busy||!last?.basic;
+}
+function modified(){
+  dirty=true;tip();buttons();
+  message('save-status','修改尚未保存，当前使用的仍是上次设置。',true);
+}
+function reflect(d){
+  const offlineOk=!d.basic.errors.length,online=d.engine.ready;
+  const studio=d.running.includes('studio'),editor=d.running.includes('editor'),started=studio||editor;
+  if(!dirty||started)writeFields(d.settings);
+  last={...d.settings,basic:offlineOk,online};
+  message('basic',offlineOk?'后期工具已就绪':'请先处理下方的环境提示',offlineOk);
+  const reviewing=started&&d.mode==='offline';
+  message('engine',reviewing?'正在离线体验，生成已关闭':online?'已连接 · '+({draft:'独立小样',film:'1080p',uhd:'4K'}[d.profile])+' 依赖通过':'尚未就绪，可先体验剪辑',online&&!reviewing);
+  el('shoot').hidden=!studio;el('cut').hidden=!editor;
+  el('online').hidden=el('offline').hidden=started;
+  el('shoot').href=d.urls.studio;el('cut').href=d.urls.editor+'/?project=morning-bell';
+  el('active').hidden=!started;
+  el('active-name').textContent=started?(d.mode==='offline'?'离线工作区已打开':'已连接本机引擎'):'';
+  el('paths').textContent=d.basic.ok.join('　/　')+'　引擎目录 '+d.root+'　'+d.urls.engine;
+  const messages=[d.settings.notice,...d.basic.errors,...d.engine.errors,...d.engine.warnings].filter(Boolean);
+  el('details').replaceChildren();
+  for(const txt of messages){const row=document.createElement('li');row.textContent=txt;el('details').append(row)}
+  el('info').open=!offlineOk||!!d.settings.notice;
+  el('confirm').hidden=true;
+  if(!online&&!started&&!dirty)el('config').open=true;
+  buttons();
+}
+async function request(path,data){
+  const opts=data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-Yingzuo':'1'},body:JSON.stringify(data)};
+  let response;
+  try{response=await fetch('/'+path,opts)}catch{throw Error('启动器暂时没有响应。请确认启动窗口仍在运行。')}
+  const value=await response.json();
+  if(!response.ok)throw Error(value.error||'操作未完成，请稍后重试。');
+  return value;
+}
+async function run(mode){
+  if(busy)return;
+  busy=true;buttons();el('alert').textContent='';
+  el('now').textContent=mode==='check'?'正在检查本机环境…':mode==='stop'?'正在确认所有任务均已结束…':mode==='settings'?'正在核对设置…':'正在打开本机工作区…';
+  try{
+    let saved;
+    if(mode==='settings'){
+      const values={comfy_root:el('root').value.trim(),engine:Number(el('port').value),profile:el('profile').value};
+      saved=await request('settings',values);
+      writeFields(saved);message('save-status','设置已保存，正在检查模型和节点。',true);
+    }
+    if(mode==='stop'){
+      await request('stop',{});el('confirm').hidden=true;
+    }
+    const opening=mode==='offline'||mode==='online';
+    const d=await request(opening?mode:'check',opening?{}:undefined);
+    reflect(d);
+    el('now').textContent=mode==='stop'?'工作区已安全停止。可以修改配置或切换模式。':'';
+    if(saved){
+      const passed=d.engine.ready;
+      message('save-status',passed?'已保存，生成环境检查通过。':'已保存。还需要处理下方检查结果中的提示。',passed);
+      el('info').open=!passed;
+    }
+    if(opening&&d.running.includes('studio'))location.href=mode==='offline'?el('cut').href:el('shoot').href;
+  }catch(error){
+    el('now').textContent='';
+    if(mode==='settings')message('save-status',error.message,false);
+    else{el('alert').textContent=error.message;el('info').open=true;}
+  }finally{busy=false;buttons();}
+}
+for(const id of fields)el(id).addEventListener('input',modified);
+el('settings').addEventListener('submit',event=>{event.preventDefault();run('settings')});
+el('reset').onclick=()=>{if(last){writeFields(last);buttons()}};
+el('find').onclick=async()=>{
+  const container=el('suggestions');container.replaceChildren();
+  try{
+    const {suggestions}=await request('settings');
+    if(!suggestions.length){message('save-status','常用目录里没有找到引擎，请粘贴资源管理器中的路径。',false);return}
+    for(const path of suggestions){
+      const choice=document.createElement('button');choice.type='button';choice.textContent=path;
+      choice.onclick=()=>{el('root').value=path;container.replaceChildren();modified()};container.append(choice);
+    }
+    message('save-status','选择一个位置，再保存并检查。',true);
+  }catch(error){message('save-status',error.message,false);}
+};
+el('configure').onclick=()=>{el('config').open=true;el('config').scrollIntoView({block:'start'});if(!el('root').disabled)el('root').focus({preventScroll:true})};
+el('stop').onclick=()=>{el('confirm').hidden=false;el('cancel-stop').focus()};
+el('cancel-stop').onclick=()=>{el('confirm').hidden=true;el('stop').focus()};
+el('confirm-stop').onclick=()=>run('stop');
+for(const id of ['offline','online','check'])el(id).onclick=()=>run(id);
+window.addEventListener('pageshow',event=>{if(event.persisted)run('check')});
+run('check');
+</script></html>

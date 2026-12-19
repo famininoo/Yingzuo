@@ -1,0 +1,3 @@
+The original scripts and the original procedural Morning Bell example created for this package may be used, copied, and modified, including commercially, without restriction. They are provided as-is, without warranty.
+
+This does not license or redistribute the external apps, ComfyUI, custom-node projects, CUDA, fonts on the recipient's computer, or model weights identified in this package. Obtain each from its source and follow its own terms.

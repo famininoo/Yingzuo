@@ -1,0 +1,68 @@
+{
+  "format": "video-workbench.recipe/1",
+  "id": "h3-4k",
+  "version": "2.0",
+  "name": "4K 正式片段",
+  "mode": "uhd",
+  "kind": "video",
+  "adapter": "astra",
+  "description": "单任务完成两阶段采样和声画输出。支持固定首尾帧。",
+  "capabilities": {
+    "references": 3,
+    "first_frame": true,
+    "last_frame": true,
+    "audio": true,
+    "audio_references": 2,
+    "negative": false,
+    "motion_context": false
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 24,
+    "method": "单任务高清"
+  },
+  "fields": [
+    {
+      "id": "duration",
+      "label": "时长（秒）",
+      "type": "number",
+      "default": 5.2,
+      "min": 3,
+      "max": 8,
+      "step": 0.1,
+      "help": "按每秒 24 帧量化到 73、90、107、124、141、158、175 或 192 帧。"
+    },
+    {
+      "id": "resolution",
+      "label": "尺寸",
+      "type": "select",
+      "default": "4k",
+      "options": [
+        {
+          "label": "3840 × 2160",
+          "value": "4k"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "label": "一采步数",
+      "type": "number",
+      "integer": true,
+      "default": 6,
+      "min": 1,
+      "max": 30
+    },
+    {
+      "id": "steps_high",
+      "label": "二采步数",
+      "type": "number",
+      "integer": true,
+      "default": 3,
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "verification": "可运行输入预检。实际速度和声画需按机器验收。"
+}

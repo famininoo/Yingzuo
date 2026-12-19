@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5f1">
+  <title>映作 · 视频制作工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/cards.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ad5546'/%3E%3Cpath d='M20 15h7v34h-7zm17 0h7v34h-7zM14 25h36v6H14zm0 14h36v6H14z' fill='%23fff8f1'/%3E%3C/svg%3E">
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#projects"><span class="brand-mark">映</span><span><strong>映作</strong><small>视频制作工作台</small></span></a>
+    
+    <nav id="nav" aria-label="工作台导航"></nav>
+    <div class="rail-bottom"><a class="rail-help" href="/library.html" title="账本 / 回收站 / 资产库">运维面板</a><button class="rail-help" data-action="help">使用帮助</button></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div class="breadcrumb" id="breadcrumb"></div><div class="top-actions"><div class="queue-widget"><button id="connection" class="queue-toggle" data-action="queue-toggle" aria-expanded="false" aria-controls="queue-panel"><span class="queue-dot"></span><span><strong id="queue-title">任务队列</strong><small id="queue-detail">检查生成引擎…</small></span><span aria-hidden="true">⌄</span></button><section id="queue-panel" class="queue-panel" aria-label="当前任务队列" hidden><div class="queue-head"><div><h2>当前任务队列</h2><p>全部作品 · 含画布提交的任务</p></div><button data-action="queue-close" class="queue-close" aria-label="关闭任务队列">×</button></div><div id="queue-body" class="queue-body"></div></section></div><button class="button quiet" data-action="import" id="import-button">导入剧本 / 提示词</button><button class="button dark" data-action="new-project">＋ 新建作品</button></div></header>
+    <main id="main" aria-live="polite"><div class="loading"><span></span>正在打开创作空间…</div></main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <input id="upload-input" type="file" multiple hidden accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm">
+  <input id="json-input" type="file" hidden accept=".json,application/json">
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

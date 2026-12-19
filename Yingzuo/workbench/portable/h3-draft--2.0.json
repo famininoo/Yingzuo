@@ -1,0 +1,68 @@
+{
+  "format": "video-workbench.recipe/1",
+  "id": "h3-draft",
+  "version": "2.0",
+  "name": "独立小样",
+  "mode": "draft",
+  "kind": "video",
+  "adapter": "astra",
+  "description": "仅输出独立小样，正式片段需重新采样。",
+  "capabilities": {
+    "references": 3,
+    "first_frame": true,
+    "last_frame": true,
+    "audio": true,
+    "audio_references": 2,
+    "negative": false,
+    "motion_context": false
+  },
+  "output": {
+    "width": 640,
+    "height": 384,
+    "fps": 24,
+    "method": "独立小样"
+  },
+  "fields": [
+    {
+      "id": "duration",
+      "label": "时长（秒）",
+      "type": "number",
+      "default": 5.2,
+      "min": 3,
+      "max": 8,
+      "step": 0.1,
+      "help": "按每秒 24 帧量化到 73、90、107、124、141、158、175 或 192 帧。"
+    },
+    {
+      "id": "resolution",
+      "label": "尺寸",
+      "type": "select",
+      "default": "640",
+      "options": [
+        {
+          "label": "640 × 384",
+          "value": "640"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "label": "小样步数",
+      "type": "number",
+      "integer": true,
+      "default": 6,
+      "min": 1,
+      "max": 30
+    },
+    {
+      "id": "steps_high",
+      "label": "切换正式方案时的二采步数",
+      "type": "number",
+      "integer": true,
+      "default": 3,
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "verification": "可运行输入预检。实际速度和声画需按机器验收。"
+}

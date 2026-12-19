@@ -1,0 +1,5 @@
+# Keep the exact portable application bytes across checkouts.
+* -text
+*.png binary
+*.mp4 binary
+*.woff2 binary

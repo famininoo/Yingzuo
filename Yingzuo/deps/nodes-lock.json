@@ -1,0 +1,86 @@
+{
+  "core": {
+    "repository": "https://github.com/Comfy-Org/ComfyUI",
+    "software": "ComfyUI",
+    "version": "0.45.3",
+    "commit": "71096d1af6c9d1c34fc42094ec4ec59768104786",
+    "license": "GPL-3.0",
+    "install": "https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.45.3",
+    "portable": "https://docs.comfy.org/installation/comfyui_portable_windows"
+  },
+  "sources": [
+    {
+      "folder": "minimax-h3-audio-T8",
+      "repository": "https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git",
+      "version": "1.105.0",
+      "commit": "ee569dab831cf0d14bf8578215c7250874fad2f6",
+      "license": "GPL-3.0-or-later",
+      "needed": [
+        "draft",
+        "film",
+        "uhd"
+      ]
+    },
+    {
+      "folder": "ComfyUI-MiniMax-H3-Turbo",
+      "repository": "https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo.git",
+      "version": "1.2.3",
+      "commit": "4274783a23afcfdbea3b4876cb79effd6c510785",
+      "license": "Apache-2.0",
+      "needed": [
+        "draft",
+        "film",
+        "uhd"
+      ]
+    },
+    {
+      "folder": "comfyui-SelfLift",
+      "repository": "https://github.com/facok/comfyui-SelfLift.git",
+      "version": "commit only",
+      "commit": "835c3cf7919410f71f414688f049c6ca497789d0",
+      "license": "no grant verified; fetch from the author, not redistributed",
+      "needed": [
+        "film",
+        "uhd"
+      ]
+    },
+    {
+      "repository": "https://github.com/kijai/ComfyUI-KJNodes.git",
+      "folder": "ComfyUI-KJNodes",
+      "version": "1.5.2",
+      "commit": "d3cfe21625e5170126ce06fbfcfe1d88108688c3",
+      "license": "GPL-3.0 (see upstream LICENSE)",
+      "needed": [
+        "draft",
+        "film",
+        "uhd"
+      ]
+    }
+  ],
+  "bundled": [
+    {
+      "folder": "AstraH3Stream",
+      "entry": "__init__.py",
+      "sha256": "8af69cea2c05710b90e4332a51d77eabe36e95828af49da7d3dae9cb9194ede5",
+      "license": "Starter-LICENSE.txt",
+      "needed": [
+        "draft",
+        "film",
+        "uhd"
+      ]
+    }
+  ],
+  "auxiliary": [
+    {
+      "folder": "ComfyUI-MiniMax-H3-Turbo",
+      "entry": "h3_silu_temb_grid.safetensors",
+      "sha256": "30eb3c2cc7fb6b470d9717ff840d359313ac27cd64b705e32da1baa10f72d6a8",
+      "bytes": 5510600,
+      "needed": [
+        "draft",
+        "film",
+        "uhd"
+      ]
+    }
+  ]
+}

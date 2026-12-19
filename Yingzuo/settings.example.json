@@ -1,0 +1,10 @@
+{
+  "comfy_root": "runtime/ComfyUI",
+  "engine": 8188,
+  "profile": "film",
+  "entry": 18665,
+  "studio": 18666,
+  "editor": 18667,
+  "ffmpeg": "",
+  "ffprobe": ""
+}

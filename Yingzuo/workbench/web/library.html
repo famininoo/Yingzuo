@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工作台 · 账本 / 回收站 / 资产库</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark light;
+    --bg:#0d1117; --panel:#161b22; --line:#2a313c; --text:#e6edf3; --dim:#8b949e;
+    --accent:#3fb950; --warn:#d29922; --danger:#f85149; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f8fa; --panel:#fff; --line:#d8dee4; --text:#1f2328; --dim:#656d76; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:15px; margin:0; font-weight:600; letter-spacing:.02em; }
+  header .spacer { flex:1; }
+  select, button { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover { border-color:var(--dim); }
+  button.primary { border-color:var(--accent); color:var(--accent); }
+  button.danger { border-color:var(--danger); color:var(--danger); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  nav { display:flex; gap:4px; padding:10px 20px 0; }
+  nav button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:8px 14px; color:var(--dim); }
+  nav button.on { color:var(--text); border-bottom-color:var(--accent); }
+  main { padding:18px 20px 60px; max-width:1180px; }
+  section { display:none; } section.on { display:block; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; min-width:150px; }
+  .card b { display:block; font-size:20px; font-weight:600; }
+  .card span { color:var(--dim); font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px; white-space:nowrap; }
+  th { color:var(--dim); font-weight:500; font-size:12px; }
+  tr:last-child td { border-bottom:none; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .muted { color:var(--dim); }
+  .badge { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
+  .badge.ok { color:var(--accent); border-color:var(--accent); }
+  .badge.bad { color:var(--danger); border-color:var(--danger); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
+  .item { background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .item img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#0002; display:block; }
+  .item .body { padding:10px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .item .title { font-weight:600; }
+  .item .desc { color:var(--dim); font-size:12px; max-height:3.6em; overflow:hidden; }
+  .item .row { display:flex; gap:8px; margin-top:auto; }
+  .item .row button { flex:1; padding:4px 8px; font-size:12px; }
+  .bar { display:flex; align-items:center; gap:10px; margin:10px 0; flex-wrap:wrap; }
+  .empty { color:var(--dim); padding:26px; text-align:center; border:1px dashed var(--line); border-radius:10px; }
+  .trash-row { display:flex; gap:12px; align-items:center; }
+  input[type=checkbox] { width:15px; height:15px; }
+  #toast { position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; z-index:20; }
+  #toast div { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); padding:9px 14px; border-radius:6px; font-size:13px; max-width:420px; }
+  #toast div.err { border-left-color:var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <h1>工作台 · 运维面板</h1>
+  <span class="spacer"></span>
+  <select id="project" title="当前作品（决定孤儿素材与资产库取用的目标）"></select>
+  <button id="refresh">刷新</button>
+  <a href="/" style="color:var(--accent); text-decoration:none; font-size:13px;">← 回主界面</a>
+</header>
+
+<nav>
+  <button data-tab="ledger" class="on">账本</button>
+  <button data-tab="trash">回收站</button>
+  <button data-tab="library">资产库</button>
+</nav>
+
+<main>
+  <section id="ledger" class="on">
+    <div class="cards" id="ledger-cards"></div>
+    <table>
+      <thead><tr>
+        <th>时间</th><th>类型</th><th>方案</th><th>适配器</th><th>分辨率</th>
+        <th class="num">帧数</th><th class="num">片长</th><th class="num">耗时</th><th>状态</th>
+      </tr></thead>
+      <tbody id="ledger-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="trash">
+    <h3 style="margin:0 0 8px; font-size:14px;">可清理的孤儿素材 <span class="muted" id="orphan-note"></span></h3>
+    <div class="bar">
+      <button id="orphan-all">全选</button>
+      <button id="orphan-none">清空选择</button>
+      <button class="danger" id="orphan-send">清理选中</button>
+      <span class="muted" id="orphan-sum"></span>
+    </div>
+    <table>
+      <thead><tr><th style="width:34px;"></th><th>素材</th><th>类型</th><th class="num">大小</th><th>创建时间</th></tr></thead>
+      <tbody id="orphan-rows"></tbody>
+    </table>
+
+    <h3 style="margin:26px 0 8px; font-size:14px;">回收站 <span class="muted" id="trash-note"></span></h3>
+    <table>
+      <thead><tr><th>清理时间</th><th>原因</th><th class="num">文件</th><th class="num">大小</th><th>状态</th><th style="width:170px;"></th></tr></thead>
+      <tbody id="trash-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="library">
+    <div class="bar">
+      <span class="muted">资产库是跨作品的：把某个角色存进来，下一部戏可以直接取用。</span>
+    </div>
+    <div id="library-grid" class="grid"></div>
+
+    <h3 style="margin:26px 0 8px; font-size:14px;">把当前作品的资产存进库</h3>
+    <table>
+      <thead><tr><th>资产</th><th>类型</th><th class="num">视图</th><th>提示词</th><th style="width:130px;"></th></tr></thead>
+      <tbody id="asset-rows"></tbody>
+    </table>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const state = { project: null, projects: [], metrics: null, trash: null, library: [], assets: [] };
+const $ = (sel) => document.querySelector(sel);
+const esc = (value) => String(value ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtSize = (bytes) => {
+  if (!bytes) return '—';
+  const units = ['B','KB','MB','GB'];
+  let value = bytes, index = 0;
+  while (value >= 1024 && index < units.length - 1) { value /= 1024; index += 1; }
+  return value.toFixed(value >= 10 || index === 0 ? 0 : 1) + ' ' + units[index];
+};
+const fmtSeconds = (value) => {
+  if (value == null) return '—';
+  if (value < 60) return value.toFixed(1) + 's';
+  const minutes = Math.floor(value / 60);
+  return minutes + 'm' + String(Math.round(value - minutes * 60)).padStart(2, '0') + 's';
+};
+const fmtTime = (iso) => {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+};
+const toast = (message, error) => {
+  const node = document.createElement('div');
+  if (error) node.className = 'err';
+  node.textContent = message;
+  $('#toast').append(node);
+  setTimeout(() => node.remove(), 4200);
+};
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.error) throw new Error(data.error || ('请求失败 ' + response.status));
+  return data;
+}
+const post = (path, body) => api(path, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'X-Workbench': '1' },
+  body: JSON.stringify(body)
+});
+
+/* ---- 数据加载 ---- */
+async function boot() {
+  const data = await api('/api/state');
+  state.projects = data.projects || [];
+  const saved = localStorage.getItem('panel.project');
+  state.project = (state.projects.find((p) => p.id === saved) || state.projects[0] || {}).id || null;
+  renderProjects();
+  await refreshAll();
+}
+function renderProjects() {
+  $('#project').innerHTML = state.projects.map((p) =>
+    `<option value="${esc(p.id)}"${p.id === state.project ? ' selected' : ''}>${esc(p.title)}（${p.shots} 镜 / ${p.assets} 资产）</option>`
+  ).join('') || '<option>还没有作品</option>';
+}
+async function refreshAll() {
+  const project = state.project;
+  const [metrics, trash, library, projectState] = await Promise.all([
+    api('/api/metrics' + (project ? '?project=' + encodeURIComponent(project) : '')),
+    api('/api/trash' + (project ? '?project=' + encodeURIComponent(project) : '')),
+    api('/api/library'),
+    project ? api('/api/state?project=' + encodeURIComponent(project)) : Promise.resolve({ project: null })
+  ]);
+  state.metrics = metrics; state.trash = trash; state.library = library.entries || [];
+  state.assets = (projectState.project && projectState.project.assets) || [];
+  renderLedger(); renderTrash(); renderLibrary();
+}
+
+/* ---- 账本 ---- */
+function renderLedger() {
+  const summary = state.metrics.summary || [];
+  const recent = state.metrics.recent || [];
+  const generations = summary.filter((row) => row.kind === 'generation');
+  const totalRuns = generationCount(summary);
+  const totalWall = generations.reduce((sum, row) => sum + (row.wall || 0), 0);
+  const totalFilm = generations.reduce((sum, row) => sum + (row.duration || 0), 0);
+  $('#ledger-cards').innerHTML = [
+    card(totalRuns, '生成次数'),
+    card(fmtSeconds(totalWall), '累计生成耗时'),
+    card(fmtSeconds(totalFilm), '产出的片长合计'),
+    card(summary.length, '方案 × 适配器组合')
+  ].join('');
+  $('#ledger-rows').innerHTML = recent.map((row) => `
+    <tr>
+      <td>${fmtTime(row.created)}</td>
+      <td>${row.kind === 'export' ? '导出' : '生成'}</td>
+      <td>${esc(row.recipe || '—')}${row.version ? ' <span class="muted">v' + esc(row.version) + '</span>' : ''}</td>
+      <td class="muted">${esc(row.adapter || '—')}</td>
+      <td class="muted">${row.width ? row.width + '×' + row.height : '—'}</td>
+      <td class="num">${row.frames ?? '—'}</td>
+      <td class="num">${row.duration ? row.duration.toFixed(1) + 's' : '—'}</td>
+      <td class="num">${fmtSeconds(row.wall_seconds)}</td>
+      <td><span class="badge ${row.status === 'done' ? 'ok' : row.status === 'failed' ? 'bad' : ''}">${esc(row.status || '—')}</span></td>
+    </tr>`).join('') || '<tr><td colspan="9" class="muted">还没有记录</td></tr>';
+}
+function generationCount(summary) {
+  return summary.filter((row) => row.kind === 'generation').reduce((sum, row) => sum + row.n, 0);
+}
+const card = (value, label) => `<div class="card"><b>${value}</b><span>${label}</span></div>`;
+
+/* ---- 回收站 ---- */
+function renderTrash() {
+  const orphans = state.trash.orphans || [];
+  const entries = state.trash.entries || [];
+  $('#orphan-note').textContent = `${orphans.length} 个 / ${fmtSize(state.trash.orphan_size)}`;
+  $('#orphan-rows').innerHTML = orphans.map((row) => `
+    <tr>
+      <td><input type="checkbox" class="orphan" value="${esc(row.media)}" data-size="${row.size}"></td>
+      <td title="${esc(row.path)}">${esc(row.title)}</td>
+      <td class="muted">${esc(row.kind)}</td>
+      <td class="num">${fmtSize(row.size)}</td>
+      <td class="muted">${fmtTime(row.created)}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="muted">没有孤儿素材，很干净</td></tr>';
+  updateOrphanSum();
+
+  $('#trash-note').textContent = entries.length ? `${entries.length} 条 / ${fmtSize(state.trash.size)}` : '空';
+  $('#trash-rows').innerHTML = entries.map((entry) => `
+    <tr>
+      <td>${fmtTime(entry.created)}</td>
+      <td class="muted">${esc(entry.reason || '—')}</td>
+      <td class="num">${entry.files.length}</td>
+      <td class="num">${fmtSize(entry.size)}</td>
+      <td>${entry.restored ? '<span class="badge ok">已恢复</span>' : entry.missing && entry.missing.length ? '<span class="badge bad">文件缺失</span>' : '<span class="badge">可恢复</span>'}</td>
+      <td>
+        ${entry.restored ? '' : `<button data-restore="${esc(entry.id)}">恢复</button>`}
+        <button class="danger" data-purge="${esc(entry.id)}">彻底删</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" class="muted">回收站是空的</td></tr>';
+}
+function updateOrphanSum() {
+  const checked = [...document.querySelectorAll('.orphan:checked')];
+  const size = checked.reduce((sum, node) => sum + Number(node.dataset.size || 0), 0);
+  $('#orphan-sum').textContent = checked.length ? `已选 ${checked.length} 个 / ${fmtSize(size)}` : '';
+}
+
+/* ---- 资产库 ---- */
+function renderLibrary() {
+  const entries = state.library || [];
+  $('#library-grid').innerHTML = entries.map((entry) => {
+    const preview = entry.urls && (entry.urls.default || Object.values(entry.urls)[0]);
+    return `
+    <div class="item">
+      ${preview ? `<img src="${esc(preview)}" alt="${esc(entry.title)}" loading="lazy">` : '<div style="aspect-ratio:1/1;display:grid;place-items:center;color:var(--dim)">无图</div>'}
+      <div class="body">
+        <div class="title">${esc(entry.title)}</div>
+        <div class="desc"><span class="badge">${esc(entry.type || '其他')}</span> ${esc((entry.prompt || '').slice(0, 90))}</div>
+        <div class="row">
+          <button class="primary" data-import="${esc(entry.id)}">取到当前作品</button>
+          <button class="danger" data-library-delete="${esc(entry.id)}">删除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">资产库还是空的：在下面把某个角色存进来</div>';
+
+  $('#asset-rows').innerHTML = (state.assets || []).filter((a) => !a.archived).map((asset) => {
+    const views = Object.keys(asset.views || {}).length;
+    return `
+    <tr>
+      <td>${esc(asset.title)}</td>
+      <td class="muted">${esc(asset.type || '其他')}</td>
+      <td class="num">${views}</td>
+      <td class="muted" title="${esc(asset.prompt || '')}">${esc((asset.prompt || '').slice(0, 60))}</td>
+      <td><button data-save="${esc(asset.id)}">存进资产库</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">当前作品还没有资产</td></tr>';
+}
+
+/* ---- 交互 ---- */
+document.addEventListener('click', async (event) => {
+  const node = event.target.closest('button');
+  if (!node) return;
+  try {
+    if (node.dataset.tab) {
+      document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b === node));
+      document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === node.dataset.tab));
+      return;
+    }
+    if (node.id === 'refresh') { await refreshAll(); toast('已刷新'); return; }
+    if (node.dataset.save) {
+      const entry = await post('/api/library/save', { project: state.project, asset: node.dataset.save });
+      toast('已入库：' + entry.entry.title);
+      await refreshAll(); return;
+    }
+    if (node.dataset.import) {
+      const result = await post('/api/library/import', { project: state.project, entry: node.dataset.import });
+      toast('已取到当前作品：' + result.asset.title);
+      await refreshAll(); return;
+    }
+    if (node.dataset.libraryDelete) {
+      if (!confirm('从库里删除这条资产？文件会先进回收站。')) return;
+      await post('/api/library/delete', { entry: node.dataset.libraryDelete });
+      toast('已删除'); await refreshAll(); return;
+    }
+    if (node.dataset.restore) {
+      await post('/api/trash/restore', { id: node.dataset.restore });
+      toast('已恢复'); await refreshAll(); return;
+    }
+    if (node.dataset.purge) {
+      if (!confirm('彻底删除这些文件？不可撤销。')) return;
+      await post('/api/trash/purge', { id: node.dataset.purge });
+      toast('已彻底删除'); await refreshAll(); return;
+    }
+    if (node.id === 'orphan-all') {
+      document.querySelectorAll('.orphan').forEach((box) => { box.checked = true; });
+      updateOrphanSum(); return;
+    }
+    if (node.id === 'orphan-none') {
+      document.querySelectorAll('.orphan').forEach((box) => { box.checked = false; });
+      updateOrphanSum(); return;
+    }
+    if (node.id === 'orphan-send') {
+      const media = [...document.querySelectorAll('.orphan:checked')].map((box) => box.value);
+      if (!media.length) { toast('先勾选要清理的素材'); return; }
+      if (!confirm(`把选中的 ${media.length} 个素材移进回收站？`)) return;
+      const result = await post('/api/trash/send', { project: state.project, media });
+      toast(`已移入回收站 ${result.removed} 个`);
+      await refreshAll(); return;
+    }
+  } catch (error) {
+    toast(error.message, true);
+  }
+});
+document.addEventListener('change', (event) => {
+  if (event.target.classList.contains('orphan')) updateOrphanSum();
+  if (event.target.id === 'project') {
+    state.project = event.target.value;
+    localStorage.setItem('panel.project', state.project);
+    refreshAll().catch((error) => toast(error.message, true));
+  }
+});
+boot().catch((error) => toast('加载失败：' + error.message, true));
+</script>
+</body>
+</html>
